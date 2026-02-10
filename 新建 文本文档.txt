@@ -1,0 +1,18 @@
+typedef union
+{	
+	float  f32_dat; 
+	uint32 u32_dat;
+	uint16 dat[2];
+
+}u32_swapT;
+typedef union
+{	
+
+	uint16 u16_dat;
+	uint8 dat[2];
+
+}u16_swapT;
+u32_swapT u_swap;
+u16_swapT swap16;
+#define u32_Swap( v,d )  u_swap.u32_dat = d; u_swap.u32_dat = u_swap.dat[0]<<16|u_swap.dat[1]; v = u_swap.u32_dat ;
+#define u16_Swap( v,d )  swap16.f32_dat = d; swap16.u16_dat = swap16.dat[0]<<8|swap16.dat[1]; v = swap16.u16_dat ;
