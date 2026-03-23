@@ -29,6 +29,12 @@ class MODBUS_REG(IntEnum):
 class SYS_ENV(IntEnum):
 	BOOT = 0
 	APP = 1
+def pause_program():
+    """让程序暂停，显示提示信息"""
+    print("\n" + "="*40)
+    print("程序执行完毕")
+    print("按回车键退出...", end="")
+    input()
 start_time = 0
 # 配置 Modbus 客户端
 #port_input = input("请输入串口号 (例如 COM1, COM3,): ").strip()
@@ -120,6 +126,37 @@ def add_filename_fixed(file_info, filename, max_length=20):
         file_info.append(value)
     
     return file_info
+import os
+
+def select_file():
+    """返回选择的文件名"""
+    
+    files = {
+        1: "APP_Updata_Debug.bin",
+        2: "APP_Updata_Release.bin"
+    }
+    
+    while True:
+        print("\n请选择：")
+        print("1. Debug")
+        print("2. Release")
+        print("0. 退出")
+        
+        try:
+            choice = int(input("请输入选项: ").strip())
+            
+            if choice == 0:
+                return None
+            elif choice in files:
+                filename = files[choice]
+                if os.path.exists(filename):
+                    return filename
+                else:
+                    print(f"错误: {filename} 不存在")
+            else:
+                print("无效选项，请输入1、2或0")
+        except ValueError:
+            print("请输入数字")
 def send_upgrade_file(file_path, slave_address, start_address=0x500F):
     """
     发送升级文件的主函数
@@ -238,10 +275,10 @@ if __name__ == "__main__":
     slave_address = 1  # 从机地址
     start_address = 0X5000  # 寄存器起始地址（从地址 0x500F 开始）
     # 要写入的寄存器数据
-    file_path = 'APP_Updata.bin'
+    file_path = select_file()
     update_cnt = 1
     start_time = time.time()
-    while update_cnt !=20:
+    while update_cnt !=2:
         start_time_cnt = time.time()
         print("=" * 50)
         if send_upgrade_file(file_path, slave_address, start_address):
@@ -258,3 +295,4 @@ if __name__ == "__main__":
     # 关闭连接
     client.close()
     print("操作完成")
+    pause_program()
